@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>团队分享 · 业绩统计 高保真原型</title>
+<style>
+  :root{
+    --brand:#5b4bff;
+    --brand2:#8b5cf6;
+    --brand-grad:linear-gradient(135deg,#6d5bff 0%,#9b6bff 100%);
+    --wx:#07c160;
+    --ink:#1a1a2e;
+    --ink2:#5a5a72;
+    --ink3:#9a9ab0;
+    --line:#eef0f5;
+    --bg:#f4f5f9;
+    --card:#ffffff;
+    --gold:#ff9f0a;
+    --danger:#ff4d6d;
+    --radius:18px;
+    --shadow:0 10px 30px rgba(30,25,90,.08);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    background:radial-gradient(1200px 700px at 15% -10%,#eae6ff 0%,transparent 55%),
+               radial-gradient(1000px 600px at 110% 10%,#e4f6ee 0%,transparent 50%),
+               #edeef4;
+    color:var(--ink);
+    padding:48px 24px 80px;
+  }
+  .page-head{max-width:1200px;margin:0 auto 40px;}
+  .page-head h1{font-size:30px;margin:0 0 10px;letter-spacing:.5px;}
+  .page-head .sub{color:var(--ink2);font-size:15px;line-height:1.7;max-width:760px;}
+  .badges{margin-top:16px;display:flex;gap:10px;flex-wrap:wrap;}
+  .badge{background:#fff;border:1px solid var(--line);border-radius:30px;padding:7px 15px;font-size:13px;color:var(--brand);font-weight:600;box-shadow:var(--shadow);}
+
+  .gallery{
+    max-width:1200px;margin:0 auto;
+    display:flex;flex-wrap:wrap;gap:44px 40px;justify-content:center;
+  }
+  .screen{width:330px;}
+  .screen .caption{text-align:center;margin-top:16px;}
+  .screen .caption b{display:block;font-size:15px;}
+  .screen .caption span{font-size:12.5px;color:var(--ink3);}
+
+  /* phone frame */
+  .phone{
+    width:330px;height:700px;background:#0b0b17;border-radius:44px;
+    padding:12px;box-shadow:0 30px 60px rgba(30,25,90,.22),0 4px 10px rgba(0,0,0,.2);
+    position:relative;
+  }
+  .phone .screen-inner{
+    width:100%;height:100%;background:var(--bg);border-radius:34px;overflow:hidden;
+    position:relative;display:flex;flex-direction:column;
+  }
+  .notch{position:absolute;top:12px;left:50%;transform:translateX(-50%);width:120px;height:26px;background:#0b0b17;border-radius:0 0 18px 18px;z-index:40;}
+  .statusbar{height:44px;display:flex;align-items:center;justify-content:space-between;padding:0 22px;font-size:13px;font-weight:600;color:var(--ink);flex:none;z-index:30;}
+  .statusbar .r{display:flex;gap:6px;align-items:center;}
+  .statusbar.on-brand,.statusbar.on-brand *{color:#fff;}
+
+  .app-body{flex:1;overflow-y:auto;}
+  .app-body::-webkit-scrollbar{width:0;}
+
+  /* nav bar */
+  .navbar{display:flex;align-items:center;justify-content:space-between;padding:6px 18px 12px;font-size:17px;font-weight:700;}
+  .navbar .ic{width:26px;height:26px;display:flex;align-items:center;justify-content:center;color:var(--ink2);font-size:20px;}
+
+  /* tab bar */
+  .tabbar{flex:none;height:62px;background:#fff;border-top:1px solid var(--line);display:flex;}
+  .tabbar .tab{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px;color:var(--ink3);}
+  .tabbar .tab.active{color:var(--brand);font-weight:700;}
+  .tabbar .tab svg{width:23px;height:23px;}
+
+  /* hero header brand */
+  .hero{background:var(--brand-grad);color:#fff;padding:8px 20px 26px;position:relative;overflow:hidden;}
+  .hero:before{content:"";position:absolute;right:-40px;top:-40px;width:160px;height:160px;background:rgba(255,255,255,.12);border-radius:50%;}
+  .hero:after{content:"";position:absolute;right:40px;top:60px;width:90px;height:90px;background:rgba(255,255,255,.08);border-radius:50%;}
+  .hero-top{display:flex;align-items:center;justify-content:space-between;padding:8px 0 16px;font-size:17px;font-weight:700;position:relative;z-index:2;}
+  .profile{display:flex;align-items:center;gap:12px;position:relative;z-index:2;}
+  .avatar{width:52px;height:52px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;font-size:24px;box-shadow:0 4px 12px rgba(0,0,0,.15);}
+  .profile .n{font-size:18px;font-weight:700;}
+  .profile .id{font-size:12px;opacity:.85;margin-top:3px;background:rgba(255,255,255,.18);padding:2px 8px;border-radius:20px;display:inline-block;}
+  .level-tag{margin-left:auto;background:rgba(255,255,255,.9);color:var(--brand);font-size:12px;font-weight:700;padding:5px 12px;border-radius:20px;position:relative;z-index:2;}
+
+  /* stat row inside hero */
+  .hero-stats{display:flex;margin-top:20px;position:relative;z-index:2;}
+  .hero-stats .s{flex:1;text-align:center;}
+  .hero-stats .s .v{font-size:24px;font-weight:800;}
+  .hero-stats .s .l{font-size:12px;opacity:.85;margin-top:4px;}
+  .hero-stats .divider{width:1px;background:rgba(255,255,255,.25);margin:4px 0;}
+
+  /* generic content */
+  .content{padding:16px;}
+  .content.pull{margin-top:-18px;position:relative;z-index:5;}
+
+  .card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px;margin-bottom:14px;}
+  .card-title{font-size:15px;font-weight:700;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;}
+  .card-title .more{font-size:12px;color:var(--ink3);font-weight:500;}
+  .card-title .dot{width:4px;height:15px;background:var(--brand);border-radius:3px;margin-right:8px;}
+  .ct-l{display:flex;align-items:center;}
+
+  /* share CTA card */
+  .share-cta{background:linear-gradient(135deg,#fff 0%,#f3f0ff 100%);border:1px solid #ece8ff;}
+  .share-cta .desc{font-size:12.5px;color:var(--ink2);line-height:1.6;margin:2px 0 14px;}
+  .link-box{display:flex;align-items:center;gap:8px;background:#f6f6fb;border:1px dashed #d9d5f0;border-radius:12px;padding:10px 12px;font-size:12px;color:var(--ink2);margin-bottom:14px;}
+  .link-box .lk{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;}
+  .link-box .hl{color:var(--brand);font-weight:700;}
+  .link-box .copy{color:var(--brand);font-weight:700;font-size:12px;white-space:nowrap;}
+
+  .btn{display:flex;align-items:center;justify-content:center;gap:8px;height:46px;border-radius:24px;font-size:15px;font-weight:700;border:none;cursor:pointer;width:100%;}
+  .btn-wx{background:var(--wx);color:#fff;box-shadow:0 8px 18px rgba(7,193,96,.3);}
+  .btn-row{display:flex;gap:10px;}
+  .btn-ghost{background:#fff;border:1px solid var(--line);color:var(--ink);}
+
+  .share-grid{display:flex;gap:10px;margin-top:4px;}
+  .share-opt{flex:1;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 6px;text-align:center;}
+  .share-opt .ico{width:42px;height:42px;border-radius:50%;margin:0 auto 8px;display:flex;align-items:center;justify-content:center;font-size:22px;color:#fff;}
+  .share-opt .nm{font-size:11.5px;color:var(--ink2);font-weight:600;}
+
+  /* quick actions grid */
+  .qa{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;}
+  .qa .it{text-align:center;padding:6px 0;}
+  .qa .it .ci{width:44px;height:44px;border-radius:14px;margin:0 auto 6px;display:flex;align-items:center;justify-content:center;font-size:21px;}
+  .qa .it .tx{font-size:11.5px;color:var(--ink2);}
+
+  /* mini stat cards */
+  .mini-row{display:flex;gap:12px;}
+  .mini{flex:1;background:#fff;border-radius:16px;padding:14px;box-shadow:var(--shadow);}
+  .mini .v{font-size:23px;font-weight:800;color:var(--ink);}
+  .mini .v small{font-size:12px;color:var(--ink3);font-weight:600;}
+  .mini .l{font-size:12px;color:var(--ink2);margin-top:4px;}
+  .mini .trend{font-size:11px;margin-top:8px;font-weight:600;}
+  .up{color:var(--wx);} .down{color:var(--danger);}
+
+  /* level tree */
+  .tier{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);}
+  .tier:last-child{border-bottom:none;}
+  .tier .ti{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:18px;color:#fff;flex:none;}
+  .tier .tt{flex:1;}
+  .tier .tt .a{font-size:14px;font-weight:700;}
+  .tier .tt .b{font-size:11.5px;color:var(--ink3);margin-top:2px;}
+  .tier .tv{font-size:20px;font-weight:800;color:var(--ink);}
+  .tier .tv small{font-size:12px;color:var(--ink3);font-weight:600;}
+
+  /* bar chart */
+  .chart{display:flex;align-items:flex-end;gap:10px;height:130px;padding-top:10px;}
+  .chart .bar{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end;}
+  .chart .bar .bb{width:70%;background:var(--brand-grad);border-radius:8px 8px 4px 4px;position:relative;transition:.3s;}
+  .chart .bar .bv{font-size:11px;font-weight:700;color:var(--brand);}
+  .chart .bar .bl{font-size:11px;color:var(--ink3);}
+
+  /* member list */
+  .member{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--line);}
+  .member:last-child{border-bottom:none;}
+  .member .ma{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#c7bfff,#e9d5ff);display:flex;align-items:center;justify-content:center;font-size:18px;flex:none;}
+  .member .mi{flex:1;}
+  .member .mi .mn{font-size:14px;font-weight:600;display:flex;align-items:center;gap:6px;}
+  .member .mi .mid{font-size:11.5px;color:var(--ink3);margin-top:2px;}
+  .member .lvl{font-size:10.5px;padding:2px 8px;border-radius:20px;font-weight:700;}
+  .lvl-1{background:#eae6ff;color:var(--brand);}
+  .lvl-2{background:#e4f6ee;color:var(--wx);}
+  .lvl-3{background:#fff2e0;color:var(--gold);}
+  .member .mstat{text-align:right;}
+  .member .mstat .ms1{font-size:14px;font-weight:700;}
+  .member .mstat .ms2{font-size:11px;color:var(--ink3);}
+
+  .filter-row{display:flex;gap:8px;margin-bottom:14px;overflow-x:auto;padding-bottom:2px;}
+  .filter-row::-webkit-scrollbar{height:0;}
+  .chip{flex:none;background:#fff;border:1px solid var(--line);border-radius:20px;padding:7px 15px;font-size:12.5px;color:var(--ink2);font-weight:600;}
+  .chip.on{background:var(--brand);color:#fff;border-color:var(--brand);}
+
+  .search{display:flex;align-items:center;gap:8px;background:#fff;border-radius:14px;padding:11px 14px;margin-bottom:14px;box-shadow:var(--shadow);color:var(--ink3);font-size:13px;}
+
+  /* achievement medal header */
+  .medal-hero{background:linear-gradient(135deg,#ff9f0a 0%,#ff6b6b 100%);color:#fff;text-align:center;padding:24px 20px 30px;position:relative;overflow:hidden;}
+  .medal-hero:before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 0,rgba(255,255,255,.25),transparent 60%);}
+  .medal{width:78px;height:78px;border-radius:50%;background:rgba(255,255,255,.18);margin:6px auto 12px;display:flex;align-items:center;justify-content:center;font-size:40px;border:3px solid rgba(255,255,255,.4);position:relative;z-index:2;}
+  .medal-hero .mt{font-size:15px;opacity:.9;position:relative;z-index:2;}
+  .medal-hero .mn{font-size:34px;font-weight:800;margin-top:4px;position:relative;z-index:2;}
+  .medal-hero .rank{margin-top:12px;display:inline-block;background:rgba(255,255,255,.2);padding:6px 16px;border-radius:20px;font-size:12.5px;position:relative;z-index:2;}
+
+  .achieve-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+  .ac{background:#fff;border-radius:16px;padding:16px;box-shadow:var(--shadow);}
+  .ac .ai{font-size:24px;}
+  .ac .av{font-size:26px;font-weight:800;margin-top:8px;}
+  .ac .al{font-size:12px;color:var(--ink2);margin-top:2px;}
+  .ac .ax{font-size:11px;color:var(--ink3);margin-top:8px;border-top:1px solid var(--line);padding-top:8px;}
+
+  .progress{height:8px;background:#eef0f5;border-radius:8px;overflow:hidden;margin-top:10px;}
+  .progress > i{display:block;height:100%;background:var(--brand-grad);border-radius:8px;}
+
+  .timeline{position:relative;padding-left:6px;}
+  .tl-item{display:flex;gap:12px;padding:10px 0;}
+  .tl-item .td{width:9px;height:9px;border-radius:50%;background:var(--brand);margin-top:5px;flex:none;box-shadow:0 0 0 4px #eae6ff;}
+  .tl-item .tc .tct{font-size:13px;font-weight:600;}
+  .tl-item .tc .tcs{font-size:11.5px;color:var(--ink3);margin-top:2px;}
+  .tl-item .tc .tcs b{color:var(--wx);}
+
+  /* share sheet modal (rendered statically at bottom of a phone) */
+  .sheet-mask{position:absolute;inset:0;background:rgba(20,18,40,.45);z-index:50;display:flex;flex-direction:column;justify-content:flex-end;}
+  .sheet{background:#fff;border-radius:22px 22px 0 0;padding:20px 18px 22px;}
+  .sheet .sh-title{text-align:center;font-size:14px;color:var(--ink2);margin-bottom:6px;}
+  .sheet .sh-sub{text-align:center;font-size:11.5px;color:var(--ink3);margin-bottom:18px;}
+  .sheet .sh-sub b{color:var(--brand);}
+  .sheet-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px 4px;margin-bottom:16px;}
+  .sheet-grid .sg{text-align:center;}
+  .sheet-grid .sg .ci{width:50px;height:50px;border-radius:50%;margin:0 auto 7px;display:flex;align-items:center;justify-content:center;font-size:25px;color:#fff;}
+  .sheet-grid .sg .nm{font-size:11px;color:var(--ink2);}
+  .sheet .sh-cancel{text-align:center;border-top:1px solid var(--line);padding-top:14px;font-size:15px;color:var(--ink2);font-weight:600;}
+
+  .poster-preview{background:#f6f6fb;border-radius:14px;padding:14px;display:flex;gap:12px;align-items:center;margin-bottom:16px;border:1px solid var(--line);}
+  .poster-preview .qr{width:56px;height:56px;border-radius:10px;background:
+     linear-gradient(45deg,#0b0b17 25%,transparent 25%) -6px 0/12px 12px,
+     linear-gradient(-45deg,#0b0b17 25%,transparent 25%) -6px 0/12px 12px,
+     #fff;border:1px solid #ddd;flex:none;}
+  .poster-preview .pp{flex:1;}
+  .poster-preview .pp .a{font-size:13px;font-weight:700;}
+  .poster-preview .pp .b{font-size:11px;color:var(--ink3);margin-top:4px;}
+
+  .note{max-width:1200px;margin:44px auto 0;background:#fff;border-radius:16px;padding:22px 24px;box-shadow:var(--shadow);}
+  .note h3{margin:0 0 14px;font-size:17px;}
+  .note ul{margin:0;padding-left:18px;color:var(--ink2);font-size:13.5px;line-height:1.9;}
+  .note ul b{color:var(--ink);}
+  .flow{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;}
+  .flow .step{background:#f6f6fb;border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-size:12.5px;color:var(--ink2);}
+  .flow .arrow{color:var(--brand);align-self:center;font-weight:700;}
+</style>
+</head>
+<body>
+
+<div class="page-head">
+  <h1>团队分享 · 业绩统计 — 高保真原型</h1>
+  <div class="sub">
+    面向分销/裂变场景的移动端原型。围绕三大能力设计：微信分享自动绑定上下级关系、个人团队看板（直属 / 多级间接下级 / 全体下级清单 / 团队分享数据）、以及个人战绩（累计分享、新增用户）。
+  </div>
+  <div class="badges">
+    <span class="badge">微信分享裂变</span>
+    <span class="badge">上下级自动绑定</span>
+    <span class="badge">团队看板</span>
+    <span class="badge">多级下级统计</span>
+    <span class="badge">个人战绩</span>
+  </div>
+</div>
+
+<div class="gallery">
+
+  <!-- ===================== SCREEN 1: 首页 / 分享入口 ===================== -->
+  <div class="screen">
+    <div class="phone">
+      <div class="notch"></div>
+      <div class="screen-inner">
+        <div class="statusbar on-brand">
+          <span>9:41</span>
+          <span class="r">📶 📊 🔋</span>
+        </div>
+        <div class="app-body">
+          <div class="hero">
+            <div class="hero-top">
+              <span>我的主页</span>
+              <span>⚙️</span>
+            </div>
+            <div class="profile">
+              <div class="avatar">🧑‍💼</div>
+              <div>
+                <div class="n">王晓明</div>
+                <div class="id">邀请码 ID：U100248</div>
+              </div>
+              <div class="level-tag">⭐ 金牌合伙人</div>
+            </div>
+            <div class="hero-stats">
+              <div class="s"><div class="v">328</div><div class="l">累计分享</div></div>
+              <div class="divider"></div>
+              <div class="s"><div class="v">156</div><div class="l">新增用户</div></div>
+              <div class="divider"></div>
+              <div class="s"><div class="v">1,204</div><div class="l">团队总人数</div></div>
+            </div>
+          </div>
+
+          <div class="content pull">
+            <div class="card share-cta">
+              <div class="card-title"><div class="ct-l"><span class="dot"></span>邀请好友加入</div></div>
+              <div class="desc">分享链接自动携带你的专属 ID，好友通过链接注册后，系统自动绑定为你的下级团队成员。</div>
+              <div class="link-box">
+                <span class="lk">https://app.xx.com/reg?<span class="hl">ref=U100248</span></span>
+                <span class="copy">复制</span>
+              </div>
+              <button class="btn btn-wx">
+                <span style="font-size:18px;">💬</span> 立即分享给微信好友
+              </button>
+              <div class="share-grid">
+                <div class="share-opt">
+                  <div class="ico" style="background:var(--wx);">👥</div>
+                  <div class="nm">微信群</div>
+                </div>
+                <div class="share-opt">
+                  <div class="ico" style="background:#ff9f0a;">🖼️</div>
+                  <div class="nm">分享海报</div>
+                </div>
+                <div class="share-opt">
+                  <div class="ico" style="background:var(--brand);">🔗</div>
+                  <div class="nm">复制链接</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="qa">
+                <div class="it"><div class="ci" style="background:#eae6ff;">📊</div><div class="tx">团队看板</div></div>
+                <div class="it"><div class="ci" style="background:#e4f6ee;">🏆</div><div class="tx">个人战绩</div></div>
+                <div class="it"><div class="ci" style="background:#fff2e0;">📋</div><div class="tx">下级清单</div></div>
+                <div class="it"><div class="ci" style="background:#ffe6ec;">🎁</div><div class="tx">分享奖励</div></div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-title"><div class="ct-l"><span class="dot"></span>今日数据</div><span class="more">详情 ›</span></div>
+              <div class="mini-row">
+                <div class="mini">
+                  <div class="v">12 <small>次</small></div>
+                  <div class="l">今日分享</div>
+                  <div class="trend up">▲ 较昨日 +3</div>
+                </div>
+                <div class="mini">
+                  <div class="v">5 <small>人</small></div>
+                  <div class="l">今日新增</div>
+                  <div class="trend up">▲ 较昨日 +2</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="tabbar">
+          <div class="tab active">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>
+            首页
+          </div>
+          <div class="tab">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="12" width="4" height="8"/><rect x="10" y="6" width="4" height="14"/><rect x="17" y="9" width="4" height="11"/></svg>
+            团队
+          </div>
+          <div class="tab">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 21h8M12 17v4M6 4h12v5a6 6 0 01-12 0z"/></svg>
+            战绩
+          </div>
+          <div class="tab">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>
+            我的
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="caption"><b>① 首页 · 分享入口</b><span>专属 ID 链接 + 微信好友/群/海报分享</span></div>
+  </div>
+
+  <!-- ===================== SCREEN 2: 微信分享弹窗 ===================== -->
+  <div class="screen">
+    <div class="phone">
+      <div class="notch"></div>
+      <div class="screen-inner">
+        <div class="statusbar on-brand">
+          <span>9:41</span>
+          <span class="r">📶 📊 🔋</span>
+        </div>
+        <div class="app-body">
+          <div class="hero">
+            <div class="hero-top"><span>我的主页</span><span>⚙️</span></div>
+            <div class="profile">
+              <div class="avatar">🧑‍💼</div>
+              <div><div class="n">王晓明</div><div class="id">邀请码 ID：U100248</div></div>
+              <div class="level-tag">⭐ 金牌合伙人</div>
+            </div>
+          </div>
+          <div class="content pull">
+            <div class="card share-cta">
+              <div class="link-box">
+                <span class="lk">https://app.xx.com/reg?<span class="hl">ref=U100248</span></span>
+                <span class="copy">复制</span>
+              </div>
+              <button class="btn btn-wx"><span style="font-size:18px;">💬</span> 立即分享给微信好友</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- share bottom sheet -->
+        <div class="sheet-mask">
+          <div class="sheet">
+            <div class="sh-title">分享到</div>
+            <div class="sh-sub">链接自动携带你的 ID：<b>U100248</b>，好友注册即绑定为下级</div>
+            <div class="sheet-grid">
+              <div class="sg"><div class="ci" style="background:var(--wx);">💬</div><div class="nm">微信好友</div></div>
+              <div class="sg"><div class="ci" style="background:var(--wx);">👥</div><div class="nm">微信群</div></div>
+              <div class="sg"><div class="ci" style="background:#4c9aff;">⭐</div><div class="nm">收藏</div></div>
+              <div class="sg"><div class="ci" style="background:#ff6b6b;">🖼️</div><div class="nm">生成海报</div></div>
+            </div>
+            <div class="poster-preview">
+              <div class="qr"></div>
+              <div class="pp">
+                <div class="a">王晓明 邀请你加入</div>
+                <div class="b">扫码或点击链接注册 · 自动成为团队成员</div>
+              </div>
+            </div>
+            <div class="sh-cancel">取消</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="caption"><b>② 微信分享弹窗</b><span>好友 / 群 / 海报 · 链接自动带 ID 绑定关系</span></div>
+  </div>
+
+  <!-- ===================== SCREEN 3: 团队看板 ===================== -->
+  <div class="screen">
+    <div class="phone">
+      <div class="notch"></div>
+      <div class="screen-inner">
+        <div class="statusbar">
+          <span>9:41</span>
+          <span class="r">📶 📊 🔋</span>
+        </div>
+        <div class="app-body" style="background:var(--bg);">
+          <div class="navbar">
+            <span class="ic">‹</span>
+            <span>个人团队看板</span>
+            <span class="ic">⤴</span>
+          </div>
+          <div class="content" style="padding-top:4px;">
+
+            <div class="card" style="background:var(--brand-grad);color:#fff;">
+              <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+                <div>
+                  <div style="font-size:13px;opacity:.85;">团队总人数（含多级下级）</div>
+                  <div style="font-size:38px;font-weight:800;margin-top:4px;">1,204</div>
+                </div>
+                <div style="text-align:right;font-size:12px;opacity:.9;line-height:1.9;">
+                  本月新增 <b>+186</b><br/>
+                  活跃成员 <b>842</b>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-title"><div class="ct-l"><span class="dot"></span>团队层级分布</div></div>
+              <div class="tier">
+                <div class="ti" style="background:var(--brand);">1</div>
+                <div class="tt"><div class="a">直属下级</div><div class="b">由你直接邀请</div></div>
+                <div class="tv">48 <small>人</small></div>
+              </div>
+              <div class="tier">
+                <div class="ti" style="background:var(--wx);">2</div>
+                <div class="tt"><div class="a">二级下级</div><div class="b">下级邀请的成员</div></div>
+                <div class="tv">312 <small>人</small></div>
+              </div>
+              <div class="tier">
+                <div class="ti" style="background:var(--gold);">3</div>
+                <div class="tt"><div class="a">三级下级</div><div class="b">间接下级</div></div>
+                <div class="tv">598 <small>人</small></div>
+              </div>
+              <div class="tier">
+                <div class="ti" style="background:#9a9ab0;">≥4</div>
+                <div class="tt"><div class="a">四级及以下</div><div class="b">更深层级间接下级</div></div>
+                <div class="tv">246 <small>人</small></div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-title"><div class="ct-l"><span class="dot"></span>团队分享数据（近7天）</div><span class="more">周 ›</span></div>
+              <div class="chart">
+                <div class="bar"><div class="bv">62</div><div class="bb" style="height:45%;"></div><div class="bl">一</div></div>
+                <div class="bar"><div class="bv">88</div><div class="bb" style="height:62%;"></div><div class="bl">二</div></div>
+                <div class="bar"><div class="bv">54</div><div class="bb" style="height:40%;"></div><div class="bl">三</div></div>
+                <div class="bar"><div class="bv">120</div><div class="bb" style="height:85%;"></div><div class="bl">四</div></div>
+                <div class="bar"><div class="bv">96</div><div class="bb" style="height:68%;"></div><div class="bl">五</div></div>
+                <div class="bar"><div class="bv">142</div><div class="bb" style="height:100%;"></div><div class="bl">六</div></div>
+                <div class="bar"><div class="bv">110</div><div class="bb" style="height:78%;"></div><div class="bl">日</div></div>
+              </div>
+              <div class="mini-row" style="margin-top:16px;">
+                <div class="mini" style="box-shadow:none;background:#f6f6fb;">
+                  <div class="v">672 <small>次</small></div><div class="l">团队分享总数</div>
+                </div>
+                <div class="mini" style="box-shadow:none;background:#f6f6fb;">
+                  <div class="v">203 <small>人</small></div><div class="l">团队新增用户</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-title"><div class="ct-l"><span class="dot"></span>下级贡献 TOP</div><span class="more">全部 ›</span></div>
+              <div class="member">
+                <div class="ma">👩</div>
+                <div class="mi"><div class="mn">李思思 <span class="lvl lvl-1">直属</span></div><div class="mid">ID：U100391</div></div>
+                <div class="mstat"><div class="ms1">86 次</div><div class="ms2">带来 42 人</div></div>
+              </div>
+              <div class="member">
+                <div class="ma">👨</div>
+                <div class="mi"><div class="mn">张伟 <span class="lvl lvl-1">直属</span></div><div class="mid">ID：U100422</div></div>
+                <div class="mstat"><div class="ms1">73 次</div><div class="ms2">带来 35 人</div></div>
+              </div>
+              <div class="member">
+                <div class="ma">🧑</div>
+                <div class="mi"><div class="mn">陈晨 <span class="lvl lvl-2">二级</span></div><div class="mid">ID：U100517</div></div>
+                <div class="mstat"><div class="ms1">61 次</div><div class="ms2">带来 28 人</div></div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+        <div class="tabbar">
+          <div class="tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>首页</div>
+          <div class="tab active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="12" width="4" height="8"/><rect x="10" y="6" width="4" height="14"/><rect x="17" y="9" width="4" height="11"/></svg>团队</div>
+          <div class="tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 21h8M12 17v4M6 4h12v5a6 6 0 01-12 0z"/></svg>战绩</div>
+          <div class="tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>我的</div>
+        </div>
+      </div>
+    </div>
+    <div class="caption"><b>③ 个人团队看板</b><span>层级分布 · 多级下级人数 · 团队分享数据</span></div>
+  </div>
+
+  <!-- ===================== SCREEN 4: 全体下级清单 ===================== -->
+  <div class="screen">
+    <div class="phone">
+      <div class="notch"></div>
+      <div class="screen-inner">
+        <div class="statusbar">
+          <span>9:41</span>
+          <span class="r">📶 📊 🔋</span>
+        </div>
+        <div class="app-body" style="background:var(--bg);">
+          <div class="navbar">
+            <span class="ic">‹</span>
+            <span>全体下级清单 (1204)</span>
+            <span class="ic">⤓</span>
+          </div>
+          <div class="content" style="padding-top:4px;">
+            <div class="search">🔍 搜索下级 ID / 昵称</div>
+            <div class="filter-row">
+              <div class="chip on">全部 1204</div>
+              <div class="chip">直属 48</div>
+              <div class="chip">二级 312</div>
+              <div class="chip">三级 598</div>
+              <div class="chip">≥四级 246</div>
+            </div>
+
+            <div class="card" style="padding:8px 16px;">
+              <div class="member">
+                <div class="ma">👩</div>
+                <div class="mi"><div class="mn">李思思 <span class="lvl lvl-1">直属</span></div><div class="mid">ID：U100391 · 3天前加入</div></div>
+                <div class="mstat"><div class="ms1">42 人</div><div class="ms2">其下级</div></div>
+              </div>
+              <div class="member">
+                <div class="ma">👨</div>
+                <div class="mi"><div class="mn">张伟 <span class="lvl lvl-1">直属</span></div><div class="mid">ID：U100422 · 5天前加入</div></div>
+                <div class="mstat"><div class="ms1">35 人</div><div class="ms2">其下级</div></div>
+              </div>
+              <div class="member">
+                <div class="ma">🧑</div>
+                <div class="mi"><div class="mn">陈晨 <span class="lvl lvl-2">二级</span></div><div class="mid">ID：U100517 · 上级 U100391</div></div>
+                <div class="mstat"><div class="ms1">28 人</div><div class="ms2">其下级</div></div>
+              </div>
+              <div class="member">
+                <div class="ma">👧</div>
+                <div class="mi"><div class="mn">刘洋 <span class="lvl lvl-2">二级</span></div><div class="mid">ID：U100548 · 上级 U100422</div></div>
+                <div class="mstat"><div class="ms1">12 人</div><div class="ms2">其下级</div></div>
+              </div>
+              <div class="member">
+                <div class="ma">🧕</div>
+                <div class="mi"><div class="mn">赵敏 <span class="lvl lvl-3">三级</span></div><div class="mid">ID：U100603 · 上级 U100517</div></div>
+                <div class="mstat"><div class="ms1">4 人</div><div class="ms2">其下级</div></div>
+              </div>
+              <div class="member">
+                <div class="ma">👦</div>
+                <div class="mi"><div class="mn">孙浩 <span class="lvl lvl-3">三级</span></div><div class="mid">ID：U100671 · 上级 U100548</div></div>
+                <div class="mstat"><div class="ms1">0 人</div><div class="ms2">其下级</div></div>
+              </div>
+              <div class="member">
+                <div class="ma">👨‍🦱</div>
+                <div class="mi"><div class="mn">吴强 <span class="lvl lvl-3">三级</span></div><div class="mid">ID：U100702 · 上级 U100517</div></div>
+                <div class="mstat"><div class="ms1">2 人</div><div class="ms2">其下级</div></div>
+              </div>
+              <div class="member">
+                <div class="ma">👩‍🦰</div>
+                <div class="mi"><div class="mn">周琳 <span class="lvl lvl-1">直属</span></div><div class="mid">ID：U100388 · 8天前加入</div></div>
+                <div class="mstat"><div class="ms1">19 人</div><div class="ms2">其下级</div></div>
+              </div>
+            </div>
+            <div style="text-align:center;color:var(--ink3);font-size:12px;padding:6px 0 14px;">— 上拉加载更多 · 共 1204 条 —</div>
+          </div>
+        </div>
+        <div class="tabbar">
+          <div class="tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>首页</div>
+          <div class="tab active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="12" width="4" height="8"/><rect x="10" y="6" width="4" height="14"/><rect x="17" y="9" width="4" height="11"/></svg>团队</div>
+          <div class="tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 21h8M12 17v4M6 4h12v5a6 6 0 01-12 0z"/></svg>战绩</div>
+          <div class="tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>我的</div>
+        </div>
+      </div>
+    </div>
+    <div class="caption"><b>④ 全体下级 ID 清单</b><span>按层级筛选 · 展示上级关系与其下级数</span></div>
+  </div>
+
+  <!-- ===================== SCREEN 5: 个人战绩 ===================== -->
+  <div class="screen">
+    <div class="phone">
+      <div class="notch"></div>
+      <div class="screen-inner">
+        <div class="statusbar on-brand">
+          <span>9:41</span>
+          <span class="r">📶 📊 🔋</span>
+        </div>
+        <div class="app-body">
+          <div class="medal-hero">
+            <div class="navbar" style="color:#fff;padding-bottom:4px;">
+              <span class="ic" style="color:#fff;">‹</span>
+              <span>我的战绩</span>
+              <span class="ic" style="color:#fff;">⤴</span>
+            </div>
+            <div class="medal">🏆</div>
+            <div class="mt">累计分享次数</div>
+            <div class="mn">328 <span style="font-size:16px;">次</span></div>
+            <div class="rank">🔥 超过 92% 的合伙人</div>
+          </div>
+
+          <div class="content" style="margin-top:-14px;position:relative;z-index:5;">
+            <div class="achieve-grid">
+              <div class="ac">
+                <div class="ai">📤</div>
+                <div class="av">328</div>
+                <div class="al">累计分享次数</div>
+                <div class="ax">本月 +42 次</div>
+              </div>
+              <div class="ac">
+                <div class="ai">👥</div>
+                <div class="av">156</div>
+                <div class="al">累计新增用户</div>
+                <div class="ax">本月 +23 人</div>
+              </div>
+              <div class="ac">
+                <div class="ai">📈</div>
+                <div class="av">47.6%</div>
+                <div class="al">分享转化率</div>
+                <div class="ax">分享→注册</div>
+              </div>
+              <div class="ac">
+                <div class="ai">🔥</div>
+                <div class="av">18 <small style="font-size:12px;color:var(--ink3);">天</small></div>
+                <div class="al">连续分享</div>
+                <div class="ax">保持记录中</div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-title"><div class="ct-l"><span class="dot"></span>下一等级进度</div></div>
+              <div style="display:flex;justify-content:space-between;font-size:12.5px;color:var(--ink2);">
+                <span>金牌合伙人</span><span>钻石合伙人（新增 200 人）</span>
+              </div>
+              <div class="progress"><i style="width:78%;"></i></div>
+              <div style="font-size:11.5px;color:var(--ink3);margin-top:8px;">已完成 156 / 200，还差 44 名新增用户升级</div>
+            </div>
+
+            <div class="card">
+              <div class="card-title"><div class="ct-l"><span class="dot"></span>近期战绩动态</div><span class="more">全部 ›</span></div>
+              <div class="timeline">
+                <div class="tl-item"><div class="td"></div><div class="tc"><div class="tct">新增下级用户 <b style="color:var(--wx);">+2</b></div><div class="tcs">通过微信群分享 · 今天 10:24</div></div></div>
+                <div class="tl-item"><div class="td"></div><div class="tc"><div class="tct">分享链接被点击 <b style="color:var(--wx);">15</b> 次</div><div class="tcs">微信好友分享 · 今天 09:10</div></div></div>
+                <div class="tl-item"><div class="td"></div><div class="tc"><div class="tct">新增下级用户 <b style="color:var(--wx);">+1</b></div><div class="tcs">扫描分享海报 · 昨天 20:45</div></div></div>
+                <div class="tl-item"><div class="td"></div><div class="tc"><div class="tct">获得分享奖励 <b style="color:var(--gold);">+50 积分</b></div><div class="tcs">达成日分享目标 · 昨天 18:00</div></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="tabbar">
+          <div class="tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>首页</div>
+          <div class="tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="12" width="4" height="8"/><rect x="10" y="6" width="4" height="14"/><rect x="17" y="9" width="4" height="11"/></svg>团队</div>
+          <div class="tab active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 21h8M12 17v4M6 4h12v5a6 6 0 01-12 0z"/></svg>战绩</div>
+          <div class="tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>我的</div>
+        </div>
+      </div>
+    </div>
+    <div class="caption"><b>⑤ 个人战绩</b><span>累计分享次数 · 新增用户 · 转化率 · 升级进度</span></div>
+  </div>
+
+</div>
+
+<div class="note">
+  <h3>📌 需求覆盖说明</h3>
+  <ul>
+    <li><b>① 分享自动绑定关系：</b>分享至微信好友 / 微信群 / 生成海报，分享链接与二维码自动携带本人专属 ID（<code>ref=U100248</code>）；好友通过链接或扫码注册后，系统自动将其绑定为你的直属下级，并沿链路形成多级团队关系。</li>
+    <li><b>② 个人团队看板：</b>展示直属下级（48）、二级 / 三级 / 四级及以下等多级间接下级人数、团队总人数（1204），并提供全体下级 ID 清单（可按层级筛选、搜索、查看上级关系）与团队分享数据（近7天分享趋势、团队分享总数、团队新增用户）。</li>
+    <li><b>③ 个人战绩：</b>展示自身累计分享次数（328）、累计新增用户（156）、分享转化率、连续分享天数、等级升级进度与近期战绩动态。</li>
+  </ul>
+  <div class="flow">
+    <span class="step">我分享带 ID 的链接/海报</span>
+    <span class="arrow">→</span>
+    <span class="step">好友在微信内打开</span>
+    <span class="arrow">→</span>
+    <span class="step">注册时后端记录 ref=我的ID</span>
+    <span class="arrow">→</span>
+    <span class="step">自动绑定为我的直属下级</span>
+    <span class="arrow">→</span>
+    <span class="step">团队看板 & 战绩实时更新</span>
+  </div>
+</div>
+
+</body>
+</html>
